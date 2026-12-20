@@ -7,7 +7,7 @@ from typing import Literal
 
 from dotenv import dotenv_values
 from pydantic import BaseModel, model_validator
-from pydantic_ai import Agent, BinaryContent, PromptedOutput, RunUsage, UnexpectedModelBehavior
+from pydantic_ai import Agent, BinaryContent, NativeOutput, RunUsage, UnexpectedModelBehavior
 
 from school_portraits.paths import ROOT, RUNS
 
@@ -74,25 +74,32 @@ async def check_judge_account() -> None:
     print(f"Token Factory model access verified: {VISION_MODEL} (key from {source})")
 
 
-def live_judge() -> Agent:
-    # Gemma takes a JSON schema through response_format rather than a tool call.
-    response_format = {
-        "type": "json_schema",
-        "json_schema": {"name": "review", "schema": Review.model_json_schema()},
-    }
-    return Agent(
-        judge_model(),
-        output_type=PromptedOutput(Review),
-        instructions=INSTRUCTIONS,
-        model_settings={"temperature": 0, "extra_body": {"response_format": response_format}},
-    )
+def build_judge(model) -> Agent[None, Review]:
+    """The picture judge for any chat model.
+
+    Gemma's chat template accepts at most one system message, and only first. The course
+    version sent two in a row (``instructions=`` plus the schema prompt that PromptedOutput
+    adds), which Token Factory rejects with "Conversation roles must alternate". So this agent
+    has no instructions, and NativeOutput passes the schema through ``response_format``: the
+    request is a single user turn (see ``judge_prompt``).
+    """
+    return Agent(model, output_type=NativeOutput(Review), model_settings={"temperature": 0})
+
+
+def live_judge() -> Agent[None, Review]:
+    return build_judge(judge_model())
+
+
+def judge_prompt(brief: str, data: bytes) -> list:
+    """The judge's whole input: instructions and brief as text, then the picture."""
+    return [f"{INSTRUCTIONS}\n\n{brief}", BinaryContent(data=data, media_type="image/png")]
 
 
 def receipts(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
-async def review_once(judge: Agent, brief: str, data: bytes, path: Path) -> dict:
+async def review_once(judge: Agent[None, Review], brief: str, data: bytes, path: Path) -> dict:
     """Recover a finished verdict and include token use from earlier interrupted attempts."""
     previous = receipts(path)
     if previous and previous[-1]["review"] is not None:
@@ -101,9 +108,7 @@ async def review_once(judge: Agent, brief: str, data: bytes, path: Path) -> dict
     result = None
     try:
         try:
-            run = await judge.run(
-                [brief, BinaryContent(data=data, media_type="image/png")], usage=usage
-            )
+            run = await judge.run(judge_prompt(brief, data), usage=usage)
             result = {
                 "verdict": run.output.verdict,
                 "reasons": run.output.problems,
