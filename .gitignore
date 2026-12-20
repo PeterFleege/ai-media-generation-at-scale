@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets and local state
+.env
+.DS_Store
+
+# Run outputs (includes job receipts, downloaded pictures, judge traces)
+runs/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/

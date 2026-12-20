@@ -1,0 +1,14 @@
+[project]
+name = "ai-media-generation-at-scale"
+version = "0.1.0"
+description = "Homework 3: batch school-scene illustrations on Nebius Spot GPUs, with interrupt/resume and judge review"
+readme = "README.md"
+authors = [
+    { name = "PeterFleege", email = "peter.fleege@mailo.com" }
+]
+requires-python = ">=3.12,<3.14"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
