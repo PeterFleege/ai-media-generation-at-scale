@@ -1,0 +1,44 @@
+{
+  "records": 200,
+  "completed_records": 25,
+  "outcome": "deadline: 86 of 20 minutes used; pass rate: 5/25 = 20%, below the 50% minimum",
+  "job_ids": [
+    "aijob-e00bd6wbj9y0mt6hnz",
+    "aijob-e00agqatkwh4h9kzn5"
+  ],
+  "peak_parallel_jobs": 1,
+  "actual_wall_min": 60.04,
+  "total_cost_usd": 0.2107,
+  "accepted_illustrations": 5,
+  "reviewed_illustrations": 25,
+  "completed_before_interruption": [
+    "k01",
+    "k02",
+    "k03",
+    "k04",
+    "k05"
+  ],
+  "generated_on_resume": [
+    "k06",
+    "k07",
+    "k08",
+    "k09",
+    "k10",
+    "k11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "k20",
+    "k21",
+    "k22",
+    "k23",
+    "k24",
+    "k25"
+  ],
+  "regenerated_count": 0
+}
