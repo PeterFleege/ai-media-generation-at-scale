@@ -137,3 +137,19 @@ def validate(rows: list[dict[str, str]]) -> None:
     ids = [row["id"] for row in rows]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate order ids.")
+
+
+def main() -> None:
+    orders = [build_order(row) for row in read_raw()]
+    validate(orders)
+    write_orders(orders)
+    dropped = sum(
+        len(split_traits(o["characteristics"])) - len(split_traits(o["visible_traits"]))
+        for o in orders
+    )
+    print(f"Wrote {len(orders)} orders to {ORDERS_CSV.relative_to(ROOT)}")
+    print(f"Left {dropped} non-visual traits out of the prompts")
+
+
+if __name__ == "__main__":
+    main()
